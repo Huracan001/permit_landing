@@ -6,10 +6,16 @@ import Metrics from '@/components/Metrics'
 import ProductExplanation from '@/components/ProductExplanation'
 import CTA from '@/components/CTA'
 import Footer from '@/components/Footer'
+import Starfield from '@/components/Starfield'
 
 export default function Home() {
   return (
-    <main className="min-h-screen">
+    <main className="min-h-screen relative">
+      {/* Fixed starfield background for entire page */}
+      <div className="fixed inset-0 w-full h-full -z-10">
+        <Starfield />
+      </div>
+      
       <Navbar />
       <Hero />
       <Features />
