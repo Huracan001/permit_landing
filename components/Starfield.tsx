@@ -12,14 +12,6 @@ export default function Starfield() {
     const ctx = canvas.getContext('2d')
     if (!ctx) return
 
-    // Set canvas size
-    const resizeCanvas = () => {
-      canvas.width = window.innerWidth
-      canvas.height = window.innerHeight
-    }
-    resizeCanvas()
-    window.addEventListener('resize', resizeCanvas)
-
     // Star class - simple 2D stars
     class Star {
       x: number
@@ -29,9 +21,9 @@ export default function Starfield() {
       twinkleSpeed: number
       baseOpacity: number
 
-      constructor() {
-        this.x = Math.random() * canvas.width
-        this.y = Math.random() * canvas.height
+      constructor(width: number, height: number) {
+        this.x = Math.random() * width
+        this.y = Math.random() * height
         this.size = Math.random() * 2 + 0.5
         this.baseOpacity = Math.random() * 0.6 + 0.4
         this.opacity = this.baseOpacity
@@ -45,25 +37,43 @@ export default function Starfield() {
         if (this.opacity > 1) this.opacity = 1
       }
 
-      draw() {
-        ctx.beginPath()
-        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2)
-        ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`
-        ctx.fill()
+      draw(context: CanvasRenderingContext2D) {
+        context.beginPath()
+        context.arc(this.x, this.y, this.size, 0, Math.PI * 2)
+        context.fillStyle = `rgba(255, 255, 255, ${this.opacity})`
+        context.fill()
       }
     }
+
+    // Set canvas size and create stars
+    const resizeCanvas = () => {
+      canvas.width = window.innerWidth
+      canvas.height = window.innerHeight
+    }
+    resizeCanvas()
 
     // Create stars
     const stars: Star[] = []
     const starCount = 500
 
     for (let i = 0; i < starCount; i++) {
-      stars.push(new Star())
+      stars.push(new Star(canvas.width, canvas.height))
     }
+
+    const handleResize = () => {
+      resizeCanvas()
+      // Regenerate stars on resize
+      stars.length = 0
+      for (let i = 0; i < starCount; i++) {
+        stars.push(new Star(canvas.width, canvas.height))
+      }
+    }
+
+    window.addEventListener('resize', handleResize)
 
     // Draw initial stars
     stars.forEach((star) => {
-      star.draw()
+      star.draw(ctx)
     })
 
     // Animation loop for twinkling
@@ -74,7 +84,7 @@ export default function Starfield() {
 
       stars.forEach((star) => {
         star.update()
-        star.draw()
+        star.draw(ctx)
       })
 
       animationId = requestAnimationFrame(animate)
@@ -83,7 +93,7 @@ export default function Starfield() {
     animate()
 
     return () => {
-      window.removeEventListener('resize', resizeCanvas)
+      window.removeEventListener('resize', handleResize)
       cancelAnimationFrame(animationId)
     }
   }, [])
